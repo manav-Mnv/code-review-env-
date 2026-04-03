@@ -1,0 +1,51 @@
+[
+  {
+    "id": "easy_001",
+    "code": "def calculate_average(nums):\n    total = 0\n    for n in nums\n        total += n\n    return total / len(nums)",
+    "language": "python",
+    "bugs": [
+      {"line": 3, "type": "syntax", "description": "Missing colon after for statement", "severity": "high"},
+      {"line": 5, "type": "runtime", "description": "ZeroDivisionError when nums is empty", "severity": "medium"}
+    ],
+    "correct_fixes": [
+      "Add colon after 'for n in nums'",
+      "Check if nums is empty before dividing"
+    ]
+  },
+  {
+    "id": "easy_002",
+    "code": "def greet(name):\n    print('Hello, ' + name\n\ngreet('World')",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "syntax", "description": "Missing closing parenthesis", "severity": "high"}
+    ],
+    "correct_fixes": ["Add closing parenthesis to print statement"]
+  },
+  {
+    "id": "easy_003",
+    "code": "def multiply(a, b)\n    result = a * b\n    return result",
+    "language": "python",
+    "bugs": [
+      {"line": 1, "type": "syntax", "description": "Missing colon after function definition", "severity": "high"}
+    ],
+    "correct_fixes": ["Add colon after function signature"]
+  },
+  {
+    "id": "easy_004",
+    "code": "def get_first(lst):\n    return lst[0]",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "runtime", "description": "IndexError when list is empty", "severity": "medium"}
+    ],
+    "correct_fixes": ["Check if list is non-empty before accessing index 0"]
+  },
+  {
+    "id": "easy_005",
+    "code": "def divide(a, b):\n    return a / b",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "runtime", "description": "ZeroDivisionError when b is 0", "severity": "high"}
+    ],
+    "correct_fixes": ["Add check for b == 0 before dividing"]
+  }
+]

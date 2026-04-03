@@ -1,0 +1,91 @@
+[
+  {
+    "id": "hard_001",
+    "code": "import sqlite3\n\ndef get_user(username):\n    conn = sqlite3.connect('users.db')\n    cursor = conn.cursor()\n    query = f\"SELECT * FROM users WHERE name = '{username}'\"\n    cursor.execute(query)\n    return cursor.fetchone()",
+    "language": "python",
+    "bugs": [
+      {
+        "line": 6,
+        "type": "security",
+        "description": "SQL Injection vulnerability — user input directly interpolated into query string",
+        "severity": "critical",
+        "attack_vector": "Attacker can pass username=\"' OR '1'='1\" to bypass authentication",
+        "fix": "Use parameterized queries: cursor.execute('SELECT * FROM users WHERE name = ?', (username,))"
+      },
+      {
+        "line": 4,
+        "type": "resource",
+        "description": "Database connection never closed — resource leak",
+        "severity": "medium",
+        "fix": "Use context manager: with sqlite3.connect('users.db') as conn:"
+      }
+    ]
+  },
+  {
+    "id": "hard_002",
+    "code": "import hashlib\n\ndef store_password(password):\n    hashed = hashlib.md5(password.encode()).hexdigest()\n    return hashed\n\ndef verify_password(password, stored_hash):\n    return hashlib.md5(password.encode()).hexdigest() == stored_hash",
+    "language": "python",
+    "bugs": [
+      {
+        "line": 4,
+        "type": "security",
+        "description": "MD5 is cryptographically broken and must not be used for passwords",
+        "severity": "critical",
+        "attack_vector": "MD5 hashes can be cracked via rainbow tables in seconds",
+        "fix": "Use bcrypt, argon2, or hashlib.pbkdf2_hmac with salt"
+      },
+      {
+        "line": 4,
+        "type": "security",
+        "description": "No salt used — identical passwords produce identical hashes",
+        "severity": "high",
+        "fix": "Add random salt before hashing"
+      }
+    ]
+  },
+  {
+    "id": "hard_003",
+    "code": "from flask import Flask, request, render_template_string\n\napp = Flask(__name__)\n\n@app.route('/greet')\ndef greet():\n    name = request.args.get('name', 'World')\n    template = f'<h1>Hello, {name}!</h1>'\n    return render_template_string(template)",
+    "language": "python",
+    "bugs": [
+      {
+        "line": 8,
+        "type": "security",
+        "description": "Server-Side Template Injection (SSTI) — user input passed directly into render_template_string",
+        "severity": "critical",
+        "attack_vector": "Attacker can pass name={{7*7}} or name={{config}} to execute arbitrary code",
+        "fix": "Never use f-strings with render_template_string. Pass name as a variable: render_template_string('<h1>Hello, {{name}}!</h1>', name=name)"
+      }
+    ]
+  },
+  {
+    "id": "hard_004",
+    "code": "import subprocess\n\ndef ping_host(hostname):\n    result = subprocess.run(\n        f'ping -c 1 {hostname}',\n        shell=True,\n        capture_output=True,\n        text=True\n    )\n    return result.stdout",
+    "language": "python",
+    "bugs": [
+      {
+        "line": 4,
+        "type": "security",
+        "description": "Command injection vulnerability — unsanitized user input passed to shell=True",
+        "severity": "critical",
+        "attack_vector": "Attacker passes hostname='google.com; rm -rf /' to execute arbitrary shell commands",
+        "fix": "Use shell=False with a list: subprocess.run(['ping', '-c', '1', hostname], shell=False)"
+      }
+    ]
+  },
+  {
+    "id": "hard_005",
+    "code": "import yaml\n\ndef load_config(config_str):\n    config = yaml.load(config_str)\n    return config",
+    "language": "python",
+    "bugs": [
+      {
+        "line": 4,
+        "type": "security",
+        "description": "yaml.load() with untrusted input allows arbitrary code execution via Python object deserialization",
+        "severity": "critical",
+        "attack_vector": "Attacker can embed !!python/object/apply:os.system ['rm -rf /'] in YAML",
+        "fix": "Use yaml.safe_load(config_str) instead"
+      }
+    ]
+  }
+]
