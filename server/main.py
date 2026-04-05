@@ -15,10 +15,10 @@ from typing import Any, Dict
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
-from server.env import CodeReviewEnv, TASK_CONFIG
-from server.models import CodeReviewAction
+from env import CodeReviewEnv, TASK_CONFIG
+from models import CodeReviewAction
 
 app = FastAPI(
     title="Code Review OpenEnv",
@@ -77,6 +77,10 @@ async def generic_exception_handler(request: Request, exc: Exception):
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse(url="/docs")
 
 @app.get("/health")
 def health() -> Dict[str, str]:
