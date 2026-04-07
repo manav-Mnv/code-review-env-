@@ -236,6 +236,14 @@ total_score = 0.0
 for task_name, action in good_actions.items():
     env = CodeReviewEnv(task_name=task_name, seed=42)
     env.reset()
+    # Force select the 001 cases so the hardcoded test criteria match regardless of dataset size
+    if task_name == "syntax-detection":
+        env._current_case = [c for c in env.cases if c["id"] == "easy_001"][0]
+    elif task_name == "logic-error-detection":
+        env._current_case = [c for c in env.cases if c["id"] == "medium_001"][0]
+    elif task_name == "security-audit":
+        env._current_case = [c for c in env.cases if c["id"] == "hard_001"][0]
+    
     obs, reward, done, info = env.step(action)
     total_score += reward
     check(reward >= 0.5, f"[{task_name}] good agent scores >= 0.5 (got {reward:.4f})")

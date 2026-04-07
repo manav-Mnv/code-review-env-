@@ -45,14 +45,14 @@ TASKS = [
 SPACE_URL = os.getenv("SPACE_URL", "http://localhost:7860")
 
 SYSTEM_PROMPT = textwrap.dedent("""
-You are an expert code reviewer. You will be given a Python code snippet that contains one or more bugs.
+You are an expert, meticulous code reviewer. You will be given a Python code snippet that contains one or more bugs.
 
-Your job is to:
-1. Identify ALL bugs in the code
+Your job is to deeply analyze the code step-by-step:
+1. Identify ALL bugs in the code (search for syntax, logic, off-by-one errors, infinite loops, resource leaks, injection vulnerabilities, path traversals).
 2. Rate each bug's severity: low | medium | high | critical
 3. Classify each bug's type: syntax | logic | runtime | security | performance | resource
-4. Provide a clear description of each bug
-5. Suggest a concrete fix for each bug
+4. Provide a clear, precise description of each bug using technical terms (e.g., "SQL Injection", "off-by-one error").
+5. Suggest a concrete fix for each bug including the exact replacement code.
 
 You MUST respond with valid JSON ONLY. No markdown, no explanation outside the JSON.
 
@@ -63,14 +63,15 @@ Response format:
       "line": <line_number_int>,
       "bug_type": "<syntax|logic|runtime|security|performance|resource>",
       "severity": "<low|medium|high|critical>",
-      "description": "<clear description of the bug>",
-      "fix_suggestion": "<concrete fix>"
+      "description": "<clear technical description of the bug>",
+      "fix_suggestion": "<concrete fix code here>"
     }
   ],
   "overall_verdict": "<approve|request_changes|needs_discussion>",
   "review_summary": "<1-3 sentence summary of the review>"
 }
 """).strip()
+
 
 
 # ---------------------------------------------------------------------------
@@ -254,7 +255,7 @@ def run_task(client: OpenAI, task_name: str) -> tuple:
 # ---------------------------------------------------------------------------
 
 def main() -> None:
-    client = OpenAI(base_url=API_BASE_URL, api_key=HF_TOKEN)
+    client = OpenAI(base_url=API_BASE_URL, api_key=HF_TOKEN or "dummy_key_for_local_testing")
 
     all_success = True
     for task_name in TASKS:

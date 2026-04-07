@@ -53,5 +53,91 @@
       {"line": 10, "type": "logic", "description": "Remaining elements from a or b are never appended after the while loop ends", "severity": "high"}
     ],
     "correct_fixes": ["Add result.extend(a[i:]) and result.extend(b[j:]) after the while loop"]
+  },
+  {
+    "id": "medium_006",
+    "code": "def add_item(item, lst=[]):\n    lst.append(item)\n    return lst",
+    "language": "python",
+    "bugs": [
+      {"line": 1, "type": "logic", "description": "Mutable default argument 'lst=[]' causes the list to be shared across all function calls", "severity": "high"}
+    ],
+    "correct_fixes": ["Change 'lst=[]' to 'lst=None', and add 'if lst is None: lst = []' inside the function"]
+  },
+  {
+    "id": "medium_007",
+    "code": "def remove_evens(nums):\n    for n in nums:\n        if n % 2 == 0:\n            nums.remove(n)\n    return nums",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "logic", "description": "Modifying a list while iterating over it causes elements to be skipped", "severity": "high"}
+    ],
+    "correct_fixes": ["Iterate over a copy of the list: 'for n in nums[:]:' or use list comprehension"]
+  },
+  {
+    "id": "medium_008",
+    "code": "def create_multipliers():\n    return [lambda x: i * x for i in range(5)]\n\nfor m in create_multipliers():\n    print(m(2))",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "logic", "description": "Late binding: all lambdas use the last value of 'i' (4)", "severity": "medium"}
+    ],
+    "correct_fixes": ["Use a default argument to capture 'i' at definition time: lambda x, i=i: i * x"]
+  },
+  {
+    "id": "medium_009",
+    "code": "def use_gen(gen):\n    print(list(gen))\n    print(sum(gen))",
+    "language": "python",
+    "bugs": [
+      {"line": 3, "type": "logic", "description": "Generators are exhausted after the first call (list(gen))", "severity": "medium"}
+    ],
+    "correct_fixes": ["Convert generator to list/tuple first if you need to use it multiple times"]
+  },
+  {
+    "id": "medium_010",
+    "code": "import copy\ndef update_nested(d):\n    new_d = d.copy()\n    new_d['a'][0] = 99\n    return d",
+    "language": "python",
+    "bugs": [
+      {"line": 4, "type": "logic", "description": "Shallow copy: modifying nested element affects original dictionary", "severity": "medium"}
+    ],
+    "correct_fixes": ["Use copy.deepcopy(d) instead of d.copy()"]
+  },
+  {
+    "id": "medium_011",
+    "code": "import asyncio\nasync def fetch():\n    return 42\n\nasync def main():\n    val = fetch()\n    print(val)",
+    "language": "python",
+    "bugs": [
+      {"line": 6, "type": "runtime", "description": "Missing 'await' before coroutine call", "severity": "high"}
+    ],
+    "correct_fixes": ["Change fetch() to await fetch()"]
+  },
+  {
+    "id": "medium_012",
+    "code": "def dec(f):\n    def wrapper(*args, **kwargs):\n        return f(*args, **kwargs)\n    return wrapper\n\n@dec\ndef my_func():\n    \"\"\"Docstring\"\"\"\n    pass",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "logic", "description": "Missing @functools.wraps: metadata like docstring will be lost", "severity": "low"}
+    ],
+    "correct_fixes": ["Add @functools.wraps(f) to the wrapper function"]
+  },
+  {
+    "id": "medium_013",
+    "code": "def safe_divide(a, b):\n    try:\n        return a / b\n    except Exception:\n        pass",
+    "language": "python",
+    "bugs": [
+      {"line": 5, "type": "logic", "description": "Silent failure: catching all exceptions without logging or handling", "severity": "medium"}
+    ],
+    "correct_fixes": ["Catch specific exceptions (ZeroDivisionError) or log the error"]
+  },
+  {
+    "id": "medium_014",
+    "code": "def greet(name):\n    greeting = f\"Hello, {name}!\"\n    return greeting",
+    "language": "python",
+    "bugs": [],
+    "correct_fixes": []
+  },
+  {
+    "id": "medium_015",
+    "code": "def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a",
+    "language": "python",
+    "bugs": [],
+    "correct_fixes": []
   }
 ]

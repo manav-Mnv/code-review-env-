@@ -87,5 +87,114 @@
         "fix": "Use yaml.safe_load(config_str) instead"
       }
     ]
+  },
+  {
+    "id": "hard_006",
+    "code": "def evaluate_expression(user_input):\n    # evaluate basic math expressions from users\n    result = eval(user_input)\n    return result",
+    "language": "python",
+    "bugs": [
+      {
+        "line": 3,
+        "type": "security",
+        "description": "Using eval() on unsanitized user input allows arbitrary code execution",
+        "severity": "critical",
+        "attack_vector": "Attacker can pass __import__('os').system('ls') to execute shell commands",
+        "fix": "Use ast.literal_eval() or write a safe parsing function instead of eval()"
+      }
+    ]
+  },
+  {
+    "id": "hard_007",
+    "code": "import os\n\ndef get_user_file(filename):\n    base_dir = '/var/www/uploads'\n    filepath = os.path.join(base_dir, filename)\n    with open(filepath, 'r') as f:\n        return f.read()",
+    "language": "python",
+    "bugs": [
+      {
+        "line": 5,
+        "type": "security",
+        "description": "Path traversal vulnerability allows attackers to access arbitrary files outside the base directory",
+        "severity": "critical",
+        "attack_vector": "Attacker passes filename='../../../../etc/passwd' to read sensitive system files",
+        "fix": "Validate that the resolved absolute path starts with the base_dir: os.path.abspath(filepath).startswith(base_dir)"
+      }
+    ]
+  },
+  {
+    "id": "hard_008",
+    "code": "import requests\ndef fetch_metadata(url):\n    # Internal metadata endpoint\n    resp = requests.get(url)\n    return resp.text",
+    "language": "python",
+    "bugs": [
+      {"line": 4, "type": "security", "description": "SSRF: Unsanitized URL allows attacker to scan internal network", "severity": "critical"}
+    ],
+    "correct_fixes": ["Validate and whitelist allowed URLs or domains before fetching"]
+  },
+  {
+    "id": "hard_009",
+    "code": "import jwt\ndef decode_token(token):\n    # Decoding without verification\n    return jwt.decode(token, options={'verify_signature': False})",
+    "language": "python",
+    "bugs": [
+      {"line": 4, "type": "security", "description": "JWT: Signature verification is disabled, allowing token forgery", "severity": "critical"}
+    ],
+    "correct_fixes": ["Enable signature verification and provide the correct secret key"]
+  },
+  {
+    "id": "hard_010",
+    "code": "import pickle\ndef load_session(data):\n    return pickle.loads(data)",
+    "language": "python",
+    "bugs": [
+      {"line": 3, "type": "security", "description": "Insecure Unserialization: pickle.loads can execute arbitrary code", "severity": "critical"}
+    ],
+    "correct_fixes": ["Use a safe format like JSON or verify the identity of the serialized data"]
+  },
+  {
+    "id": "hard_011",
+    "code": "import os, subprocess\ndef ping_host(host):\n    cmd = f\"ping -c 1 {host}\"\n    subprocess.run(cmd, shell=True)",
+    "language": "python",
+    "bugs": [
+      {"line": 4, "type": "security", "description": "Command Injection: shell=True with f-string allows arbitrary command execution", "severity": "critical"}
+    ],
+    "correct_fixes": ["Use a list for arguments and shell=False: subprocess.run(['ping', '-c', '1', host])"]
+  },
+  {
+    "id": "hard_012",
+    "code": "def check_password(stored, provided):\n    if len(stored) != len(provided):\n        return False\n    for i in range(len(stored)):\n        if stored[i] != provided[i]:\n            return False\n    return True",
+    "language": "python",
+    "bugs": [
+      {"line": 4, "type": "security", "description": "Timing Attack: Early exit on mismatch leaks password length and prefix", "severity": "medium"}
+    ],
+    "correct_fixes": ["Use a constant-time comparison like hmac.compare_digest()"]
+  },
+  {
+    "id": "hard_013",
+    "code": "import random\ndef generate_token():\n    return hex(random.getrandbits(128))",
+    "language": "python",
+    "bugs": [
+      {"line": 3, "type": "security", "description": "Insecure Random: random module is predictable, not for tokens/crypto", "severity": "medium"}
+    ],
+    "correct_fixes": ["Use secrets.token_hex() for cryptographically secure random values"]
+  },
+  {
+    "id": "hard_014",
+    "code": "API_KEY = 'sk-1234567890abcdef1234567890abcdef'\ndef get_headers():\n    return {'Authorization': f'Bearer {API_KEY}'}",
+    "language": "python",
+    "bugs": [
+      {"line": 1, "type": "security", "description": "Hardcoded Secret: Sensitive API key embedded in source code", "severity": "critical"}
+    ],
+    "correct_fixes": ["Use environment variables or a secret management service"]
+  },
+  {
+    "id": "hard_015",
+    "code": "def process_payment(amount, currency='USD'):\n    # Securely process payment through gateway\n    return {'status': 'success', 'amount': amount}",
+    "language": "python",
+    "bugs": [],
+    "correct_fixes": []
+  },
+  {
+    "id": "hard_016",
+    "code": "def find_low_bid(bids):\n    # Calculate lowest bid from a list of numbers\n    return min(bids)",
+    "language": "python",
+    "bugs": [
+      {"line": 3, "type": "runtime", "description": "ValueError: min() arg is an empty sequence when bids = []", "severity": "high"}
+    ],
+    "correct_fixes": ["Add a default or check if bids is empty: return min(bids, default=0)"]
   }
 ]

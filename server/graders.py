@@ -37,32 +37,37 @@ def _keywords_match(text: str, keywords: List[str]) -> bool:
 
 def _bug_matches_ground_truth(reported: BugReport, ground_truth: Dict[str, Any]) -> bool:
     """
-    Check if a reported bug meaningfully matches a ground truth bug.
-    Uses keyword matching on description — fully deterministic.
+    Improved matching: Requires line proximity (±1) AND semantic keyword match.
     """
-    gt_type = ground_truth.get("type", "")
+    gt_type = ground_truth.get("type", "").lower()
     gt_desc = ground_truth.get("description", "").lower()
-    gt_fix = ground_truth.get("fix", ground_truth.get("correct_fix", "")).lower()
+    
+    # 1. Line proximity check (±1 line tolerance)
+    if abs(reported.line - ground_truth["line"]) > 1:
+        return False
 
-    rep_desc = reported.description.lower()
-    rep_fix = reported.fix_suggestion.lower()
+    # 2. Type match (Broadened to catch synonyms)
     rep_type = reported.bug_type.lower()
+    type_match = (rep_type == gt_type or gt_type in rep_type or rep_type in gt_type)
 
-    # Type must roughly match
-    type_match = (
-        rep_type == gt_type
-        or gt_type in rep_type
-        or rep_type in gt_type
-    )
+    # 3. Description keyword density
+    # We now look for meaningful technical terms, including short ones like SQL, XSS, eval.
+    rep_desc = reported.description.lower()
+    
+    # High-value semantic phrases suggested by mentors
+    semantic_phrases = [
+        "sql injection", "unsanitized input", "user input in query",
+        "off-by-one", "infinite loop", "resource leak", "buffer overflow",
+        "missing colon", "syntax error", "division by zero", "index out of range"
+    ]
+    phrase_match = any(p in rep_desc for p in semantic_phrases if p in gt_desc)
 
-    # Description must share meaningful keywords
-    gt_keywords = [w for w in gt_desc.split() if len(w) > 4]
-    desc_overlap = sum(1 for kw in gt_keywords if kw in rep_desc)
-    desc_match = desc_overlap >= max(1, len(gt_keywords) // 4)
-
-    # Fix must mention at least one keyword from the ground truth fix
-    fix_keywords = [w for w in gt_fix.split() if len(w) > 4]
-    fix_match = any(kw in rep_fix for kw in fix_keywords) if fix_keywords else True
+    gt_words = [w.strip(".,()\"'") for w in gt_desc.split() if len(w) >= 3]
+    important_keywords = [w for w in gt_words if w in BUG_TYPE_KEYWORDS.get(gt_type, []) or len(w) > 5]
+    
+    match_count = sum(1 for kw in important_keywords if kw in rep_desc)
+    # Require at least 2 keywords OR a specific semantic phrase match
+    desc_match = phrase_match or (match_count >= min(2, len(important_keywords)))
 
     return type_match and desc_match
 
@@ -88,17 +93,31 @@ def grade_review(
     ground_truth_bugs: List[Dict[str, Any]],
 ) -> ReviewRewardInfo:
     """
-    Grade a code review action against ground truth.
-
-    Scoring breakdown:
-      - Bug detection:      up to 0.40
-      - Severity accuracy:  up to 0.20
-      - Fix quality:        up to 0.30
-      - False pos penalty: up to -0.20
+    Smarter grader:
+      - Rewards detection (0.40)
+      - Rewards severity (0.20)
+      - Rewards fix quality (0.30)
+      - Aggressive False Positive penalty (unbounded)
     """
     reported = action.bugs_found
     n_expected = len(ground_truth_bugs)
     n_reported = len(reported)
+
+    if n_expected == 0:
+        # Decoy case handling: reward if agent reports zero bugs
+        if n_reported == 0:
+            return ReviewRewardInfo(
+                bug_detection_score=0.4, severity_score=0.2, fix_quality_score=0.3,
+                false_positive_penalty=0.0, total_reward=0.9, # Bonus for calling out decoy
+                bugs_found=0, bugs_expected=0, correctly_identified=0
+            )
+        else:
+            penalty = n_reported * 0.15 # Strong penalty for hallucinating bugs in clean code
+            return ReviewRewardInfo(
+                bug_detection_score=0.0, severity_score=0.0, fix_quality_score=0.0,
+                false_positive_penalty=penalty, total_reward=max(0.0, 0.0 - penalty),
+                bugs_found=n_reported, bugs_expected=0, correctly_identified=0
+            )
 
     # --- Bug detection ---
     matched_gt_indices = set()
@@ -126,28 +145,26 @@ def grade_review(
     fix_total = 0.0
     for ri, gi in matched_rep_indices:
         gt_bug = ground_truth_bugs[gi]
-        gt_fix = gt_bug.get("fix", gt_bug.get("correct_fix", ""))
-        gt_desc = gt_bug.get("description", "")
+        gt_fix = (gt_bug.get("fix") or gt_bug.get("correct_fix") or "").lower()
         rep_fix = reported[ri].fix_suggestion.lower()
-        rep_desc = reported[ri].description.lower()
+        
+        # Check if the fix actually looks like code or a specific suggestion
+        # Simple heuristic: presence of structural characters
+        looks_like_code = any(c in rep_fix for c in "()[]=:")
+        gt_keywords = [w for w in gt_fix.split() if len(w) > 3]
+        overlap = sum(1 for kw in gt_keywords if kw in rep_fix)
+        
+        step_score = 0.0
+        if overlap >= 1: step_score += 0.5
+        if looks_like_code: step_score += 0.5
+        fix_total += step_score
 
-        # Combine ground truth fix + description for keyword pool
-        combined_gt = (gt_fix + " " + gt_desc).lower()
-        fix_keywords = [w for w in combined_gt.split() if len(w) > 4]
-        # Also check rep description for fix hints
-        combined_rep = rep_fix + " " + rep_desc
-
-        if fix_keywords:
-            overlap = sum(1 for kw in fix_keywords if kw in combined_rep)
-            score = min(1.0, overlap / max(1, len(fix_keywords) // 3))
-            fix_total += score
-        else:
-            fix_total += 0.6  # partial credit if no reference fix
     fix_score = (fix_total / n_expected * 0.30) if n_expected > 0 else 0.0
 
     # --- False positive penalty ---
+    # Uncapped penalty for every reported bug that didn't match a ground truth
     false_positives = max(0, n_reported - n_correct)
-    fp_penalty = min(0.20, false_positives * 0.05)
+    fp_penalty = false_positives * 0.15 
 
     total = detection_score + severity_score + fix_score - fp_penalty
     total = max(0.0, min(1.0, total))
@@ -161,6 +178,7 @@ def grade_review(
         bugs_found=n_reported,
         bugs_expected=n_expected,
         correctly_identified=n_correct,
+        matched_gt_indices=list(matched_gt_indices),
     )
 
 

@@ -79,6 +79,26 @@ Episode terminates early if score ≥ 0.95 (perfect review).
 
 ---
 
+## 🌟 Real-World Utility
+
+Modern software development is bottlenecked by the code review process. This environment simulates the exact workflow of a senior security engineer or tech lead:
+
+- **Prioritizing Critical Vulnerabilities**: Agents must distinguish between a low-priority style nit and a critical SQL injection.
+- **Actionable Feedback**: It's not enough to say "this is broken." The environment rewards agents who provide the specific line and a drop-in code fix.
+- **Logic & Edge Case Detection**: Beyond simple syntax, it tests for subtle human-like errors (e.g., mutable default arguments, late binding in closures) that cause production outages.
+
+---
+
+## 🧠 Why This Challenges Frontier Models
+
+While LLMs are excellent at writing code, *reviewing* code requires a higher level of "adversarial thinking."
+
+- **Small Pattern Bias**: Models often assume code is correct if it "looks" standard. Our cases include "tricky human bugs" where the syntax is valid but the logic is flawed (e.g., `if role == 'admin' or 'superuser'`).
+- **Precision Requirements**: The grader enforces line-level accuracy (±1 line). Vague "somewhere in this function" reviews receive zero credit.
+- **False Positive Resistance**: Many models are "overly helpful" and hallucinate bugs in perfectly valid code. Our heavy FP penalty directly evaluates and penalizes this behavior.
+
+---
+
 ## 🚀 Setup & Usage
 
 ### Prerequisites
@@ -155,6 +175,19 @@ python inference.py
 
 ---
 
+## 🖥️ Web UI
+
+The environment ships with an interactive web frontend at `http://localhost:7860/` that lets you:
+
+- **Browse code cases** across all difficulty levels (Easy / Medium / Hard)
+- **Submit bug reports** with line number, type, severity, description, and fix
+- **See real-time grading** with a detailed score breakdown (detection, severity, fix quality, false positives)
+- **Track your progress** with a visual score history chart
+
+No extra setup needed — the UI is served automatically when you start the server.
+
+---
+
 ## 📁 Project Structure
 
 ```
@@ -169,6 +202,10 @@ code-review-env/
     ├── env.py                # Core environment logic
     ├── models.py             # Pydantic type definitions
     ├── graders.py            # Deterministic grading logic
+    ├── static/               # Interactive web frontend
+    │   ├── index.html        # Main UI page
+    │   ├── style.css         # Styling & theme
+    │   └── script.js         # Client-side logic
     └── data/
         ├── easy_cases.json   # 5 syntax/runtime bug cases
         ├── medium_cases.json # 5 logic bug cases

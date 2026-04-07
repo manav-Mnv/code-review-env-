@@ -78,6 +78,7 @@ class ReviewRewardInfo(BaseModel):
     bugs_found: int = Field(..., description="Number of bugs agent found")
     bugs_expected: int = Field(..., description="Number of bugs actually in code")
     correctly_identified: int = Field(..., description="Number of correctly identified bugs")
+    matched_gt_indices: List[int] = Field(default_factory=list, description="Indices of ground truth bugs found")
 
 
 # ---------------------------------------------------------------------------

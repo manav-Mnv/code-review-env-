@@ -72,6 +72,7 @@ class CodeReviewEnv:
         # Will be set in reset()
         self._state: Optional[EnvState] = None
         self._current_case: Optional[Dict[str, Any]] = None
+        self._found_gt_indices = set()
 
     # ------------------------------------------------------------------
     # OpenEnv interface
@@ -81,6 +82,7 @@ class CodeReviewEnv:
         """Reset environment and return initial observation."""
         case = self.rng.choice(self.cases)
         self._current_case = case
+        self._found_gt_indices = set()
 
         self._state = EnvState(
             task_name=self.task_name,
@@ -115,7 +117,21 @@ class CodeReviewEnv:
         self._state.step += 1
         grader_fn = self.config["grader"]
         reward_info: ReviewRewardInfo = grader_fn(action, self._current_case)
-        reward = reward_info.total_reward
+        
+        # Calculate Incremental Reward: only reward finding *new* bugs
+        new_matches = [idx for idx in reward_info.matched_gt_indices if idx not in self._found_gt_indices]
+        if reward_info.bugs_expected > 0:
+            discovery_bonus = (len(new_matches) / reward_info.bugs_expected) * 0.4
+        else:
+            discovery_bonus = 0.0
+            
+        self._found_gt_indices.update(reward_info.matched_gt_indices)
+
+        # Base reward from this step's matching + discovery bonus for new bugs
+        # Subtract a small step cost (0.02) to encourage efficiency
+        step_cost = 0.02
+        reward = reward_info.total_reward + discovery_bonus - step_cost
+        reward = max(0.0, min(1.0, reward))
 
         self._state.total_reward += reward
         self._state.reward_history.append(reward)

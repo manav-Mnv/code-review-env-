@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Code Review OpenEnv</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- PrismJS for syntax highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    
+    <header class="header">
+        <h1>Code Review OpenEnv <span class="badge">AI Benchmark</span></h1>
+        <div class="controls">
+            <select id="task-select">
+                <option value="syntax-detection">Syntax Detection (Easy)</option>
+                <option value="logic-error-detection">Logic Errors (Medium)</option>
+                <option value="security-audit">Security Audit (Hard)</option>
+            </select>
+            <button id="reset-btn" class="btn primary">Load Buggy Code</button>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <!-- Left Panel: Problem Context -->
+        <section class="panel code-panel">
+            <div class="panel-header">
+                <h2>Target Source Code</h2>
+                <span id="env-id-badge" class="badge subtle">Waiting for reset...</span>
+            </div>
+            <div class="code-container">
+                <pre><code id="code-snippet" class="language-python"># Select a task and click 'Load Buggy Code' to start the environment.</code></pre>
+            </div>
+            <button id="run-ai-btn" class="btn magic" disabled>✨ Run AI Review</button>
+        </section>
+
+        <!-- Right Panel: AI Results -->
+        <section class="panel result-panel">
+            <div class="panel-header">
+                <h2>AI Evaluation</h2>
+                <div id="score-container" class="score-container hidden">
+                    Score: <span id="score-value">0.00</span>
+                </div>
+            </div>
+            <div id="ai-logs" class="logs-container">
+                <div class="log placeholder">AI actions will appear here...</div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

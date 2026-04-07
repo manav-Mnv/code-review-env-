@@ -47,5 +47,100 @@
       {"line": 2, "type": "runtime", "description": "ZeroDivisionError when b is 0", "severity": "high"}
     ],
     "correct_fixes": ["Add check for b == 0 before dividing"]
+  },
+  {
+    "id": "easy_006",
+    "code": "def check_even(n):\n    if n % 2 = 0:\n        return True\n    return False",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "syntax", "description": "Assignment operator '=' used instead of equality operator '=='", "severity": "high"}
+    ],
+    "correct_fixes": ["Change '=' to '=='"]
+  },
+  {
+    "id": "easy_007",
+    "code": "class Person:\n    def __init__(self, name):\n        name = name\n\n    def get_name(self):\n        return self.name",
+    "language": "python",
+    "bugs": [
+      {"line": 3, "type": "logic", "description": "Missing 'self.' prefix assigning instance variable", "severity": "medium"}
+    ],
+    "correct_fixes": ["Change 'name = name' to 'self.name = name'"]
+  },
+  {
+    "id": "easy_008",
+    "code": "def process_data(data):\n    for i in range(len(data)):\n        print(data[i+1])",
+    "language": "python",
+    "bugs": [
+      {"line": 3, "type": "runtime", "description": "IndexError: list index out of range at the last element", "severity": "high"}
+    ],
+    "correct_fixes": ["Change range(len(data)) to range(len(data)-1) or just iterate over data"]
+  },
+  {
+    "id": "easy_009",
+    "code": "def calculate_price(price, discount):\n    total = price - discount\n    return Totol",
+    "language": "python",
+    "bugs": [
+      {"line": 3, "type": "runtime", "description": "NameError: 'Totol' is not defined (typo)", "severity": "high"}
+    ],
+    "correct_fixes": ["Change 'Totol' to 'total'"]
+  },
+  {
+    "id": "easy_010",
+    "code": "def append_to_list(val, my_list):\n    my_list = my_list.append(val)\n    return my_list",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "logic", "description": "list.append() returns None, so my_list becomes None", "severity": "high"}
+    ],
+    "correct_fixes": ["Remove the assignment: just call my_list.append(val)"]
+  },
+  {
+    "id": "easy_011",
+    "code": "def is_positive(num):\n    if num > 0\n        return True\n    return False",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "syntax", "description": "Missing colon after if statement", "severity": "high"}
+    ],
+    "correct_fixes": ["Add colon after if num > 0"]
+  },
+  {
+    "id": "easy_012",
+    "code": "def find_max(a, b):\n    if a > b:\n    return a\n    else:\n    return b",
+    "language": "python",
+    "bugs": [
+      {"line": 3, "type": "syntax", "description": "IndentationError: expected an indented block", "severity": "high"}
+    ],
+    "correct_fixes": ["Indent the return statements"]
+  },
+  {
+    "id": "easy_013",
+    "code": "def get_length(s):\n    return length(s)",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "runtime", "description": "NameError: 'length' is not defined. Use len()", "severity": "high"}
+    ],
+    "correct_fixes": ["Change length(s) to len(s)"]
+  },
+  {
+    "id": "easy_014",
+    "code": "def double_elements(lst):\n    for i in range(len(lst)):\n        lst[i] *= 2",
+    "language": "python",
+    "bugs": [],
+    "correct_fixes": []
+  },
+  {
+    "id": "easy_015",
+    "code": "def sum_list(lst):\n    return sum(lst)",
+    "language": "python",
+    "bugs": [],
+    "correct_fixes": []
+  },
+  {
+    "id": "easy_016",
+    "code": "def check_access(user):\n    if user.role == 'admin' or 'superuser':\n        return True\n    return False",
+    "language": "python",
+    "bugs": [
+      {"line": 2, "type": "logic", "description": "Always True: 'or superuser' evaluates as a truthy string, not a comparison", "severity": "high"}
+    ],
+    "correct_fixes": ["Change to: if user.role == 'admin' or user.role == 'superuser':"]
   }
 ]

@@ -16,6 +16,12 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import inference
+from openai import OpenAI
 
 from env import CodeReviewEnv, TASK_CONFIG
 from models import CodeReviewAction
@@ -78,9 +84,11 @@ async def generic_exception_handler(request: Request, exc: Exception):
 # Routes
 # ---------------------------------------------------------------------------
 
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
 @app.get("/", include_in_schema=False)
 def root():
-    return RedirectResponse(url="/docs")
+    return RedirectResponse(url="/static/index.html")
 
 @app.get("/health")
 def health() -> Dict[str, str]:
@@ -142,6 +150,39 @@ def step(body: Dict[str, Any] = {}) -> Dict[str, Any]:
         "reward": reward,
         "done": done,
         "info": info,
+    }
+
+@app.post("/evaluate-ai")
+def evaluate_ai(body: Dict[str, Any] = {}) -> Dict[str, Any]:
+    env_id = body.get("env_id")
+    if not env_id or env_id not in _sessions:
+        raise HTTPException(status_code=400, detail="Invalid env_id")
+    
+    env = _sessions[env_id]
+    if env._state is None or env._state.done:
+        raise HTTPException(status_code=400, detail="Episode finished or not started")
+        
+    state = env.state()
+    obs_dict = {
+        "code_snippet": state["current_code"],
+        "language": state["language"],
+        "step_number": state["step"],
+    }
+    
+    hf_token = os.getenv("HF_TOKEN") or inference.HF_TOKEN or "dummy_for_local"
+    client = OpenAI(base_url=inference.API_BASE_URL, api_key=hf_token)
+    action_dict = inference.get_model_action(client, obs_dict)
+    
+    try:
+        action = CodeReviewAction(**action_dict)
+        obs, reward, done, info = env.step(action)
+    except RuntimeError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+        
+    return {
+        "action": action_dict,
+        "reward": reward,
+        "done": done
     }
 
 
