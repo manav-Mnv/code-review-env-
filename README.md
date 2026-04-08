@@ -117,7 +117,7 @@ Fully compliant with the [OpenEnv specification](https://huggingface.co/openenv)
 ### 1️⃣ Clone & Install
 
 ```bash
-git clone https://github.com/<your-username>/code-review-env.git
+git clone https://github.com/manav-Mnv/code-review-env-.git
 cd code-review-env
 pip install -r requirements.txt
 ```
