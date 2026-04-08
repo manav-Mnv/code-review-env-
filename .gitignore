@@ -12,12 +12,15 @@ build/
 venv/
 .env/
 env/
+.venv/
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+*.sublime-project
+*.sublime-workspace
 
 # OS
 .DS_Store
@@ -33,3 +36,13 @@ desktop.ini
 
 # Local test artifacts
 .pytest_cache/
+htmlcov/
+.coverage
+
+# Environment variables (NEVER commit secrets)
+.env
+.env.local
+.env.production
+
+# Docker
+docker-compose.override.yml
