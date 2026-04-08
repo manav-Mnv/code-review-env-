@@ -1,4 +1,4 @@
-<![CDATA[<div align="center">
+<div align="center">
 
 # 🔍 Code Review OpenEnv
 
@@ -502,4 +502,3 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 _If this environment taught your AI to review code better, give it a ⭐_
 
 </div>
-]]>
