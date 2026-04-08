@@ -57,7 +57,7 @@ reward = detection(0.40) + severity(0.20) + fix_quality(0.30) - false_positives(
 
 ## 📖 Full Documentation
 
-See the [GitHub README](https://github.com/) for complete documentation, architecture details, and baseline results.
+See the [GitHub README](https://github.com/manav-Mnv/code-review-env-) for complete documentation, architecture details, and baseline results.
 
 ## 👤 Author
 
