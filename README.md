@@ -4,12 +4,12 @@
 
 ### _An AI Benchmark for Training Agents to Perform Expert Code Review_
 
+![Status](https://img.shields.io/badge/status-hackathon%20project-8250df?style=for-the-badge)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docker.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-[![HuggingFace Space](https://img.shields.io/badge/🤗%20HuggingFace-Space-orange?style=for-the-badge)](https://huggingface.co/spaces/)
-[![OpenEnv](https://img.shields.io/badge/OpenEnv-Compatible-green?style=for-the-badge)]()
+![OpenEnv](https://img.shields.io/badge/OpenEnv-Compatible-green?style=for-the-badge)
 
 <br/>
 
